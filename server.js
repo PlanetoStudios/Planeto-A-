@@ -1,10 +1,13 @@
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 const PORT = process.env.PORT || 3000;
 const MODEL = "claude-opus-5-5";
 const MAX_HISTORY = 40; // número máximo de mensagens enviadas por requisição
 const MAX_CHARS = 20000; // tamanho máximo de cada mensagem
+// Se definida, só quem souber esta senha consegue conversar (recomendado quando o site é público).
+const APP_PASSWORD = process.env.APP_PASSWORD || "";
 
 const SYSTEM_PROMPT = `Você é o Planeto AI, um assistente de chat simpático, curioso e prestativo, criado pela Planeto Studios.
 - Responda no mesmo idioma do usuário (por padrão, português do Brasil).
@@ -31,7 +34,16 @@ function validarMensagens(messages) {
   return limpas;
 }
 
+function senhaCorreta(recebida) {
+  if (!APP_PASSWORD) return true;
+  const hash = (v) => createHash("sha256").update(String(v)).digest();
+  return timingSafeEqual(hash(recebida ?? ""), hash(APP_PASSWORD));
+}
+
 app.post("/api/chat", async (req, res) => {
+  if (!senhaCorreta(req.get("X-Planeto-Senha"))) {
+    return res.status(401).json({ error: "Senha incorreta." });
+  }
   const messages = validarMensagens(req.body?.messages);
   if (!messages) {
     return res.status(400).json({ error: "Mensagens inválidas." });
@@ -93,5 +105,8 @@ app.listen(PORT, () => {
   console.log(`🪐 Planeto AI rodando em http://localhost:${PORT}`);
   if (!process.env.ANTHROPIC_API_KEY) {
     console.warn("⚠️  ANTHROPIC_API_KEY não definida. Crie um arquivo .env (veja .env.example).");
+  }
+  if (!APP_PASSWORD) {
+    console.warn("ℹ️  APP_PASSWORD não definida: qualquer pessoa com o endereço poderá usar o chat.");
   }
 });

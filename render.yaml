@@ -1,0 +1,16 @@
+# Configuração para publicar o Planeto AI no Render (https://render.com)
+services:
+  - type: web
+    name: planeto-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false

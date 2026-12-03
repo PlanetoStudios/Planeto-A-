@@ -6,6 +6,14 @@ const botaoEnviar = document.getElementById("enviar");
 const boasVindas = document.getElementById("boas-vindas");
 
 const CHAVE = "planeto-ai-conversa";
+const CHAVE_SENHA = "planeto-ai-senha";
+
+function lerSenha() {
+  try { return localStorage.getItem(CHAVE_SENHA) || ""; } catch { return ""; }
+}
+function gravarSenha(senha) {
+  try { localStorage.setItem(CHAVE_SENHA, senha); } catch {}
+}
 let conversa = carregar();
 let ocupado = false;
 
@@ -103,11 +111,19 @@ async function enviar(mensagem) {
   let erro = null;
 
   try {
-    const r = await fetch("/api/chat", {
+    const pedir = () => fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Planeto-Senha": lerSenha() },
       body: JSON.stringify({ messages: conversa }),
     });
+    let r = await pedir();
+    // Servidor protegido por senha: pede ao usuário e tenta de novo.
+    while (r.status === 401) {
+      const senha = prompt(lerSenha() ? "Senha incorreta. Digite a senha do Planeto AI:" : "Digite a senha do Planeto AI:");
+      if (senha === null) throw new Error("É preciso a senha para conversar com o Planeto AI.");
+      gravarSenha(senha);
+      r = await pedir();
+    }
     if (!r.ok || !r.body) {
       const dados = await r.json().catch(() => ({}));
       throw new Error(dados.error || `Erro ${r.status}`);
@@ -164,6 +180,26 @@ document.getElementById("nova").addEventListener("click", () => {
   if (ocupado) return;
   conversa = []; salvar(); renderizarTudo(); texto.focus();
 });
+
+// --- App instalável (PWA) ---
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
+const botaoInstalar = document.getElementById("instalar");
+let pedidoInstalacao = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  pedidoInstalacao = e;
+  botaoInstalar.hidden = false;
+});
+botaoInstalar.addEventListener("click", async () => {
+  if (!pedidoInstalacao) return;
+  pedidoInstalacao.prompt();
+  await pedidoInstalacao.userChoice;
+  pedidoInstalacao = null;
+  botaoInstalar.hidden = true;
+});
+window.addEventListener("appinstalled", () => { botaoInstalar.hidden = true; });
 
 renderizarTudo();
 texto.focus();
