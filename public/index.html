@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planeto AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="marca"><span class="logo">🪐</span> Planeto AI</div>
+    <button id="nova" class="botao-sec" title="Começar uma nova conversa">+ Nova conversa</button>
+  </header>
+
+  <main id="chat" class="chat" aria-live="polite">
+    <section id="boas-vindas" class="boas-vindas">
+      <div class="logo-grande">🪐</div>
+      <h1>Olá! Eu sou o Planeto AI.</h1>
+      <p>Pergunte qualquer coisa — estou aqui para ajudar.</p>
+      <div class="sugestoes">
+        <button class="sugestao">Explique como funcionam os buracos negros</button>
+        <button class="sugestao">Me dê ideias de nomes para um jogo espacial</button>
+        <button class="sugestao">Escreva um poema curto sobre Saturno</button>
+        <button class="sugestao">Como começo a programar em JavaScript?</button>
+      </div>
+    </section>
+  </main>
+
+  <form id="form" class="entrada">
+    <textarea id="texto" rows="1" placeholder="Envie uma mensagem para o Planeto AI..." autocomplete="off"></textarea>
+    <button id="enviar" type="submit" class="botao" title="Enviar">➤</button>
+  </form>
+  <p class="aviso">O Planeto AI pode cometer erros. Verifique informações importantes.</p>
+
+  <script src="app.js"></script>
+</body>
+</html>
